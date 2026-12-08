@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una Cita Contigo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Outfit:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: estética de cine retro. Fondo rojo cereza, tira de película con sus fotos, la pregunta y un boleto de entrada como premio */
+:root{
+  --cherry:#6E1423; --cherry-2:#8E1B2E; --paper:#FFF1E8; --ink:#2A0F14; --pink:#FF9FB2;
+  --pop:#F7C548; --muted:#F3C9CF; --film:#1B0B0F;
+  --f-display:"Shrikhand", "Cooper Black", Georgia, serif;
+  --f-body:"Outfit", system-ui, -apple-system, sans-serif;
+  --f-hand:"Caveat", "Segoe Print", cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+.film-wrap{overflow:hidden;padding:14px 0}
+body{background:var(--cherry);color:var(--paper);font-family:var(--f-body);font-size:16px;line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(circle at 50% -10%,var(--cherry-2),var(--cherry) 60%);min-height:100vh;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+.in{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pop);font-weight:700}
+.hand{font-family:var(--f-hand)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;font-weight:700}
+button:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+
+header{padding-top:40px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+header h1{font-size:clamp(2.4rem,10vw,3.8rem);color:var(--paper);text-shadow:3px 3px 0 var(--film)}
+header p{color:var(--muted);max-width:30em}
+
+/* ---------- tira de película ---------- */
+.film{margin-top:30px;background:var(--film);padding:22px 0;position:relative;transform:rotate(-2deg);width:110%;margin-left:-5%}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:10px;
+  background:repeating-linear-gradient(90deg,transparent 0 10px,var(--paper) 10px 22px,transparent 22px 34px);opacity:.85}
+.film::before{top:6px}.film::after{bottom:6px}
+.reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 7%;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.frame{flex:0 0 auto;width:min(200px,52vw);aspect-ratio:3/4;scroll-snap-align:center;border-radius:4px;overflow:hidden;background:#3a1a20;margin:0;position:relative}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame.ph{display:grid;place-items:center;text-align:center;color:var(--muted);font-family:var(--f-hand);font-size:1.4rem;padding:12px;
+  background:repeating-linear-gradient(135deg,#3a1a20 0 14px,#431e25 14px 28px)}
+.film-cap{text-align:center;margin-top:18px;color:var(--muted);font-size:.9rem}
+
+/* ---------- la pregunta ---------- */
+.ask{margin-top:56px;background:var(--paper);color:var(--ink);border-radius:26px;padding:34px 22px 30px;text-align:center;
+  display:flex;flex-direction:column;gap:18px;align-items:center;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ask .hand{font-size:1.6rem;color:var(--cherry-2)}
+.ask h2{font-size:clamp(1.9rem,7.5vw,2.7rem);color:var(--cherry)}
+.ask .when{font-weight:600;color:#6b4a50}
+.btns{position:relative;width:100%;min-height:130px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+#yes{background:var(--cherry);color:var(--paper);padding:.8em 2em;font-size:1.15rem;transition:transform .25s ease;box-shadow:0 6px 0 var(--film)}
+#yes:active{transform:translateY(3px)}
+#no{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);padding:.7em 1.6em;font-size:1rem;transition:left .25s ease,top .25s ease}
+#no.run{position:absolute}
+#noMsg{min-height:1.5em;font-family:var(--f-hand);font-size:1.4rem;color:var(--cherry-2)}
+
+/* ---------- boleto ---------- */
+.reveal{margin-top:40px;display:flex;flex-direction:column;gap:30px}
+.ticket{display:grid;grid-template-columns:1fr auto;background:var(--pop);color:var(--ink);border-radius:18px;position:relative;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);animation:drop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-30px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.t-main{padding:24px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-main .eyebrow{color:var(--cherry)}
+.t-main h2{font-size:clamp(1.7rem,7vw,2.3rem);color:var(--cherry)}
+.t-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px 16px;margin:4px 0 0}
+.t-meta dt{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.7}
+.t-meta dd{margin:0;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.t-stub{border-left:3px dashed var(--cherry);padding:20px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;color:var(--cherry)}
+.t-stub b{font-family:var(--f-display);font-weight:400;font-size:1.6rem;letter-spacing:0;text-transform:none}
+.ticket::before,.ticket::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:var(--cherry);right:calc(var(--stub,62px) - 13px)}
+.ticket::before{top:-13px}.ticket::after{bottom:-13px}
+
+
+.plan{display:flex;flex-direction:column;gap:0}
+.plan h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;margin:0 0 14px}
+.step{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:16px 0;border-top:1px solid rgba(255,241,232,.18)}
+.step time{font-weight:700;color:var(--pop);font-variant-numeric:tabular-nums}
+.step b{display:block;font-size:1.1rem}
+.step span{color:var(--muted)}
+
+.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center}
+.countdown div{background:rgba(27,11,15,.45);border-radius:14px;padding:14px 4px}
+.countdown b{display:block;font-family:var(--f-display);font-weight:400;font-size:2rem;color:var(--paper);font-variant-numeric:tabular-nums;line-height:1.1}
+.countdown span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.note{background:var(--paper);color:var(--ink);border-radius:6px 20px 20px 20px;padding:22px;transform:rotate(.6deg)}
+.note p{font-family:var(--f-hand);font-size:1.65rem;line-height:1.2}
+.note small{display:block;text-align:right;font-family:var(--f-hand);font-size:1.3rem;color:var(--cherry-2);margin-top:6px}
+
+.heart{position:fixed;pointer-events:none;z-index:50;top:-30px;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--r));}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){.ticket{animation:none}.heart{display:none}#no{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="in">
+  <span class="eyebrow">Función especial · solo para ti</span>
+  <h1>Tengo una pregunta para ti</h1>
+  <p>Pero antes, mira algunas de mis escenas favoritas de nuestra película.</p>
+</header>
+
+<div class="film-wrap"><div class="film" aria-label="Fotos de nosotros">
+  <div class="reel" id="reel"></div>
+</div></div>
+<p class="film-cap in">Desliza la película →</p>
+<div class="in" style="margin-top:36px">
+  <video src="3video.mp4" controls playsinline preload="metadata"
+    style="width:100%;border-radius:18px;display:block;background:#1B0B0F;box-shadow:0 18px 40px rgba(0,0,0,.35)">
+  </video>
+  <p class="hand" style="text-align:center;font-size:1.5rem;margin-top:10px;color:#FF9FB2">Una de mis escenas favoritas contigo</p>
+</div>
+
+<div class="in">
+  <section class="ask" id="ask" aria-labelledby="q">
+    <span class="hand">Entonces…</span>
+    <h2 id="q">¿Quieres salir conmigo?</h2>
+    <p class="when" id="whenTxt"></p>
+    <div class="btns" id="btns">
+      <button id="yes">Sí</button>
+      <button id="no">No</button>
+    </div>
+    <p id="noMsg" aria-live="polite"></p>
+  </section>
+
+  <div class="reveal" id="reveal" hidden>
+    <div class="ticket" id="ticket">
+      <div class="t-main">
+        <span class="eyebrow">Admite: 2 · tú y yo</span>
+        <h2>¡Es una cita!</h2>
+        <dl class="t-meta">
+          <div><dt>Día</dt><dd id="tDay"></dd></div>
+          <div><dt>Hora</dt><dd id="tHour"></dd></div>
+          <div><dt>Asiento</dt><dd>A mi lado</dd></div>
+        </dl>
+      </div>
+      <div class="t-stub" id="stub"><b>27</b>dic</div>
+    </div>
+
+    <div>
+      <span class="eyebrow">El plan</span>
+      <div class="plan" id="plan"></div>
+    </div>
+
+    <div>
+      <span class="eyebrow" style="display:block;margin-bottom:12px">Falta para nuestra cita</span>
+      <div class="countdown" id="cd"></div>
+    </div>
+
+    <div class="note"><p id="noteTxt"></p><small>— tu Moisés</small></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   EDITA AQUÍ: datos de la cita y tus fotos
+   ========================================================= */
+const CITA={
+  fecha:"2026-12-27T15:00:00",              // año-mes-día y hora (24 h)
+  textoFecha:"Domingo 27 de diciembre, desde las 3 de la tarde",
+  plan:[
+    {hora:"3:00 pm", que:"Vamos a comer",       detalle:"Tú escoges el lugar, yo invito."},
+    {hora:"5:00 pm", que:"Al cine",             detalle:"Palomitas grandes y la película que tú quieras."},
+    {hora:"8:00 pm", que:"Salida sorpresa",     detalle:"Esta parte es secreta. Ponte cómoda."}
+  ],
+  nota:"Seis días después de cumplir un mes más juntos, quiero celebrarte. Por todo lo que has trabajado y por lo bonita que eres conmigo."
+};
+const FOTOS=[  // pon tus fotos en la carpeta "fotos" con estos nombres
+  "1jpg.jpg","2jpg.jpg","4jpg.jpg","5jpg.jpg","6jpg.jpg","7jpg.jpg"
+];
+/* ========================================================= */
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* película */
+const reel=document.getElementById('reel');let loaded=0,pending=FOTOS.length;
+FOTOS.forEach(src=>{const f=document.createElement('figure');f.className='frame';f.hidden=true;const img=new Image();img.alt="Nosotros";
+  img.onload=()=>{f.hidden=false;loaded++;done()};img.onerror=()=>{f.remove();done()};img.src=src;f.append(img);reel.append(f)});
+function done(){if(--pending>0||loaded>0)return;
+  ["Aquí va nuestra foto","Y aquí otra","Y otra más 💛"].forEach(t=>{const f=document.createElement('figure');f.className='frame ph';f.textContent=t;reel.append(f)})}
+if(!FOTOS.length){pending=1;done()}
+
+/* pregunta */
+document.getElementById('whenTxt').textContent=CITA.textoFecha;
+const yes=document.getElementById('yes'),no=document.getElementById('no'),btns=document.getElementById('btns'),noMsg=document.getElementById('noMsg');
+const noLines=["¿Segura?","Piénsalo bien…","Hay palomitas 🍿","Te invito la comida","Ese botón no funciona 😌","Ándale, di que sí","Ya ni modo, tiene que ser sí"];
+let tries=0,scale=1,lastDodge=0;
+function dodge(e){if(e)e.preventDefault();if(Date.now()-lastDodge<250)return;lastDodge=Date.now();
+  noMsg.textContent=noLines[Math.min(tries,noLines.length-1)];tries++;
+  scale=Math.min(scale+0.15,2.2);yes.style.transform='scale('+scale+')';
+  if(tries>=noLines.length){no.hidden=true;return}
+  no.classList.add('run');
+  const bw=btns.clientWidth,bh=btns.clientHeight,nw=no.offsetWidth,nh=no.offsetHeight;
+  let x,y,tries2=0;const yr=yes.getBoundingClientRect(),br=btns.getBoundingClientRect();
+  do{x=Math.random()*(bw-nw);y=Math.random()*(bh-nh);tries2++}
+  while(tries2<20&&x+nw>yr.left-br.left-20&&x<yr.right-br.left+20&&y+nh>yr.top-br.top-10&&y<yr.bottom-br.top+10);
+  no.style.left=x+'px';no.style.top=y+'px'}
+no.addEventListener('mouseenter',dodge);
+no.addEventListener('click',dodge);
+no.addEventListener('touchstart',dodge,{passive:false});
+
+yes.onclick=()=>{
+  document.getElementById('ask').innerHTML='<span class="hand">Sabía que dirías que sí</span><h2>Te amo 💛</h2><p class="when">Baja para ver tu boleto</p>';
+  const rv=document.getElementById('reveal');rv.hidden=false;fill();
+  rain();setTimeout(()=>rv.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),400)};
+
+/* boleto, plan, cuenta regresiva */
+function fill(){
+  const d=new Date(CITA.fecha);
+  const dias=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],meses=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  document.getElementById('tDay').textContent=dias[d.getDay()]+" "+d.getDate()+" "+meses[d.getMonth()];
+  let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('tHour').textContent=(h%12||12)+":"+m+(h<12?" am":" pm");
+  document.getElementById('stub').innerHTML='<b>'+d.getDate()+'</b>'+meses[d.getMonth()];
+  document.getElementById('ticket').style.setProperty('--stub',document.getElementById('stub').offsetWidth+'px');
+  document.getElementById('plan').innerHTML=CITA.plan.map(p=>'<div class="step"><time>'+p.hora+'</time><div><b>'+p.que+'</b><span>'+p.detalle+'</span></div></div>').join('');
+  document.getElementById('noteTxt').textContent=CITA.nota;
+  tick();setInterval(tick,1000)}
+function tick(){const ms=new Date(CITA.fecha)-new Date(),cd=document.getElementById('cd');
+  if(ms<=0){cd.innerHTML='<div style="grid-column:1/-1"><b>¡Hoy es el día!</b><span>Nos vemos pronto</span></div>';return}
+  const s=Math.floor(ms/1000),parts=[[Math.floor(s/86400),"días"],[Math.floor(s/3600)%24,"horas"],[Math.floor(s/60)%60,"min"],[s%60,"seg"]];
+  cd.innerHTML=parts.map(([n,l])=>'<div><b>'+n+'</b><span>'+l+'</span></div>').join('')}
+
+/* lluvia de corazones */
+function rain(){if(reduce)return;const c=["💛","❤️","🍿","🎬","💗"];
+  for(let i=0;i<40;i++){const h=document.createElement('span');h.className='heart';h.textContent=c[i%c.length];
+    h.style.left=Math.random()*100+'vw';h.style.animationDuration=(2.5+Math.random()*2.5)+'s';h.style.animationDelay=(Math.random()*1.5)+'s';
+    h.style.setProperty('--r',(Math.random()*360-180)+'deg');document.body.append(h);setTimeout(()=>h.remove(),6500)}}
+</script>
+</body>
+</html>

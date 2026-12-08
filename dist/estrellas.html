@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu Cielo de Estrellas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: un cielo nocturno que ocupa el inicio (juego de estrellas), luego cartas y razones en una columna cálida */
+:root{
+  --night:#0E1328; --night-2:#1A1F3D; --ink:#F3EEE6; --muted:#B8B4C9;
+  --gold:#F4C978; --blush:#F2A7B5; --paper:#FBF4EA; --paper-ink:#3A2A2E; --line:#2C3256;
+  --f-display:"Gloock", Georgia, serif;
+  --f-body:"DM Sans", system-ui, -apple-system, sans-serif;
+  --f-hand:"Caveat", "Segoe Print", cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;padding-block:0 56px;overflow-x:hidden}
+.in{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hand{font-family:var(--f-hand)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:.7em 1.4em;font-weight:600;background:var(--gold);color:var(--night);transition:transform .15s}
+button:hover{transform:translateY(-1px)}
+button:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+
+/* ---------- cielo ---------- */
+.sky{position:relative;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
+  background:radial-gradient(120% 80% at 70% 0%,var(--night-2),var(--night) 70%)}
+.sky-head{padding-top:44px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:2;pointer-events:none}
+.sky-head h1{font-size:clamp(2.3rem,9vw,3.6rem)}
+.sky-head h1 span{color:var(--blush)}
+.sky-head p{color:var(--muted);max-width:34em}
+.field{position:relative;height:min(62vh,460px);min-height:340px}
+canvas#stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+.star{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;background:none;border-radius:50%;display:grid;place-items:center;z-index:2}
+.star svg{width:22px;height:22px;fill:var(--gold);filter:drop-shadow(0 0 6px var(--gold));animation:pulse 2.6s ease-in-out infinite}
+.star.found svg{fill:var(--blush);filter:drop-shadow(0 0 4px var(--blush));animation:none;opacity:.75}
+@keyframes pulse{0%,100%{transform:scale(.85);opacity:.8}50%{transform:scale(1.15);opacity:1}}
+.progress{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:.9rem;color:var(--muted);z-index:2;font-variant-numeric:tabular-nums}
+
+.msg{background:var(--paper);color:var(--paper-ink);border-radius:6px 20px 20px 20px;padding:22px 22px 18px;margin-top:-28px;position:relative;z-index:3;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);transform:rotate(-.5deg);min-height:110px;transition:opacity .35s, transform .35s}
+.msg p{font-family:var(--f-hand);font-size:1.75rem;line-height:1.2}
+.msg small{display:block;margin-top:8px;text-align:right;font-family:var(--f-hand);font-size:1.25rem;color:#B5566A}
+.msg.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:rotate(-.5deg) scale(.94);opacity:.3}100%{transform:rotate(-.5deg) scale(1);opacity:1}}
+
+section.block{padding-top:64px;display:flex;flex-direction:column;gap:18px}
+section.block h2{font-size:clamp(1.8rem,6vw,2.4rem)}
+section.block > p{color:var(--muted)}
+
+
+/* ---------- cartas ---------- */
+.envs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:460px){.envs{grid-template-columns:1fr}}
+.env{background:var(--night-2);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:18px;text-align:left;
+  display:flex;flex-direction:column;gap:6px;font-weight:400}
+.env .seal{width:30px;height:30px;border-radius:50%;background:var(--blush);display:grid;place-items:center;color:var(--night);font-size:.9rem}
+.env b{font-family:var(--f-display);font-weight:400;font-size:1.2rem}
+.env span{color:var(--muted);font-size:.85rem}
+.env[aria-expanded="true"]{border-color:var(--blush)}
+.letter{background:var(--paper);color:var(--paper-ink);border-radius:18px;padding:24px 22px;display:flex;flex-direction:column;gap:12px}
+.letter h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:1.35rem}
+.letter p{font-size:1.02rem}
+.letter .firma{font-family:var(--f-hand);font-size:1.5rem;color:#B5566A;text-align:right}
+
+/* ---------- razones ---------- */
+.reason{border:1px solid var(--line);border-radius:22px;padding:30px 24px;display:flex;flex-direction:column;gap:14px;
+  background:linear-gradient(160deg,var(--night-2),var(--night))}
+.reason .num{font-family:var(--f-display);font-size:3.4rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.reason p{font-family:var(--f-hand);font-size:1.9rem;line-height:1.2;min-height:2.4em}
+.reason .row{display:flex;gap:10px;flex-wrap:wrap}
+.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+
+
+/* ---------- fotos ---------- */
+.photos{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 22px;scrollbar-width:thin}
+.polaroid{flex:0 0 auto;width:min(250px,72vw);scroll-snap-align:center;background:var(--paper);padding:12px 12px 16px;border-radius:4px;
+  box-shadow:0 14px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px;margin:0}
+.polaroid:nth-child(odd){transform:rotate(-1.6deg)}.polaroid:nth-child(even){transform:rotate(1.4deg)}
+.polaroid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#e9dfd2;border-radius:2px}
+.polaroid figcaption{font-family:var(--f-hand);font-size:1.4rem;line-height:1.15;color:var(--paper-ink);text-align:center}
+.photo-nav{display:flex;gap:10px}
+.photo-empty{color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:20px}
+footer{padding-top:72px;text-align:center;display:flex;flex-direction:column;gap:6px}
+footer .hand{font-size:2rem;color:var(--blush)}
+footer small{color:var(--muted)}
+
+.heart{position:fixed;pointer-events:none;z-index:50;font-size:20px;color:var(--blush);animation:float 1.4s ease-out forwards}
+@keyframes float{to{transform:translate(var(--dx),-90px) scale(1.3);opacity:0}}
+@media (prefers-reduced-motion: reduce){.star svg,.msg.pop{animation:none}.heart{display:none}}
+</style>
+</head>
+<body>
+
+<div class="sky">
+  <div class="in sky-head">
+    <span class="eyebrow">Un cielo hecho para ti</span>
+    <h1>Escondí <span>12 estrellas</span> con cosas que quiero que sepas.</h1>
+    <p>Tócalas una por una. Cuando necesites despejarte un ratito de la residencia y del estudio, vuelve aquí a buscar las que te falten.</p>
+  </div>
+  <div class="field" id="field">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="progress" id="progress">0 de 12 estrellas encontradas</div>
+  </div>
+</div>
+
+<div class="in">
+  <div class="msg" id="msg" aria-live="polite">
+    <p>Toca una estrella brillante del cielo ✨</p>
+    <small>— tu Moisés</small>
+  </div>
+
+  <section class="block" aria-labelledby="h-fotos">
+    <span class="eyebrow">Nuestros momentos</span>
+    <h2 id="h-fotos">Tú y yo</h2>
+    <p>Algunos de mis recuerdos favoritos contigo. Desliza para verlos.</p>
+    <div class="photos" id="photos" tabindex="0" aria-label="Fotos de nosotros"></div>
+    <div class="photo-nav"><button class="ghost" id="pPrev">Anterior</button><button id="pNext">Siguiente</button></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-cartas">
+    <span class="eyebrow">Cartitas</span>
+    <h2 id="h-cartas">Ábrela cuando…</h2>
+    <p>Guardé una carta para cada momento. Abre la que necesites hoy.</p>
+    <div class="envs" id="envs"></div>
+    <div class="letter" id="letter" hidden></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-razones">
+    <span class="eyebrow">Una lista que no se acaba</span>
+    <h2 id="h-razones">Razones por las que te quiero</h2>
+    <div class="reason">
+      <div class="num" id="rNum">#1</div>
+      <p id="rText"></p>
+      <div class="row">
+        <button id="rNext">Otra razón</button>
+        <button class="ghost" id="rPrev">Anterior</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="hand">Te amo, hoy y en cada página que estudies.</p>
+    <small>Toca en cualquier parte de la página para soltar corazones</small>
+  </footer>
+</div>
+
+<script>
+/* ---------- frases de las estrellas ---------- */
+const starNotes=[
+ "Eres lo más bonito que me ha pasado.",
+ "Me encanta cómo se te ilumina la cara cuando algo te emociona.",
+ "Tu sonrisa me arregla hasta el peor día.",
+ "Si pudiera elegir otra vez, te elegiría a ti, mil veces.",
+ "Contigo hasta lo más sencillo se vuelve mi parte favorita del día.",
+ "Eres mi lugar seguro.",
+ "Me haces querer ser mejor persona cada día.",
+ "Tienes una forma de ver el mundo que me enamora.",
+ "Cuando me abrazas, todo se acomoda.",
+ "Me gusta imaginar todo lo que nos falta vivir juntos.",
+ "Eres más fuerte e inteligente de lo que tú misma crees.",
+ "Esta es la última estrella, pero lo que siento por ti no tiene fin."
+];
+const field=document.getElementById('field'),cv=document.getElementById('stars'),g=cv.getContext('2d');
+const msg=document.getElementById('msg'),prog=document.getElementById('progress');
+let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem('found')||'[]'))}catch(e){}
+// posiciones fijas (porcentajes) para que siempre estén en el mismo lugar
+const pos=[[12,18],[38,10],[66,22],[88,12],[22,44],[52,38],[80,48],[10,72],[34,66],[60,70],[86,78],[48,86]];
+const starSVG='<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.6l-6.2 4.1 2-7.2L2 8.9l7.4-.3z"/></svg>';
+pos.forEach(([x,y],i)=>{const b=document.createElement('button');b.className='star'+(found.has(i)?' found':'');
+  b.style.left=x+'%';b.style.top=y+'%';b.innerHTML=starSVG;b.setAttribute('aria-label','Estrella '+(i+1));
+  b.onclick=e=>{e.stopPropagation();openStar(i,b)};field.append(b)});
+function updateProg(){prog.textContent=found.size===12?"¡Encontraste las 12! 💛":found.size+" de 12 estrellas encontradas"}
+function openStar(i,b){found.add(i);b.classList.add('found');try{localStorage.setItem('found',JSON.stringify([...found]))}catch(e){}
+  updateProg();msg.classList.remove('pop');void msg.offsetWidth;msg.classList.add('pop');
+  msg.innerHTML='<p>'+starNotes[i]+'</p><small>— estrella '+(i+1)+' · tu Moisés</small>';
+  if(found.size===12)setTimeout(()=>{msg.innerHTML='<p>Las encontraste todas. Así como encontraste el camino a mi corazón. Te amo.</p><small>— tu Moisés</small>'},2600)}
+updateProg();
+
+/* ---------- cielo animado ---------- */
+let W,H,dots=[],shoot=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=devicePixelRatio||1;W=field.clientWidth;H=field.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+  dots=Array.from({length:Math.round(W*H/2200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.5+Math.random()*1.5}))}
+function frame(t){g.clearRect(0,0,W,H);
+  for(const d of dots){const a=reduce?.7:.35+.65*Math.abs(Math.sin(d.p+t/1000*d.s*.6));g.globalAlpha=a;g.fillStyle='#F3EEE6';g.beginPath();g.arc(d.x,d.y,d.r,0,6.28);g.fill()}
+  if(!reduce){if(!shoot&&Math.random()<.004)shoot={x:Math.random()*W*.6,y:Math.random()*H*.3,l:0};
+    if(shoot){shoot.l+=8;const x=shoot.x+shoot.l,y=shoot.y+shoot.l*.45,grad=g.createLinearGradient(x-80,y-36,x,y);
+      grad.addColorStop(0,'rgba(244,201,120,0)');grad.addColorStop(1,'rgba(244,201,120,.9)');g.globalAlpha=1;g.strokeStyle=grad;g.lineWidth=1.6;
+      g.beginPath();g.moveTo(x-80,y-36);g.lineTo(x,y);g.stroke();if(shoot.l>W*.5)shoot=null}}
+  g.globalAlpha=1;requestAnimationFrame(frame)}
+size();addEventListener('resize',size);requestAnimationFrame(frame);
+
+/* ---------- FOTOS: pon tus fotos en la carpeta "fotos" y edita esta lista ---------- */
+const fotos=[
+ {src:"fotos/1.jpg", texto:"El día que todo empezó"},
+ {src:"fotos/2.jpg", texto:"Mi persona favorita"},
+ {src:"fotos/3.jpg", texto:"Tu sonrisa aquí 💛"},
+ {src:"fotos/4.jpg", texto:"Quiero mil días más así"},
+ {src:"fotos/5.jpg", texto:"Nosotros"},
+ {src:"fotos/6.jpg", texto:"Te amo"}
+];
+const pw=document.getElementById('photos');let shown=0;
+fotos.forEach(f=>{const fig=document.createElement('figure');fig.className='polaroid';fig.hidden=true;
+  const img=new Image();img.alt=f.texto;
+  img.onload=()=>{fig.hidden=false;shown++;checkEmpty()};img.onerror=()=>{fig.remove();checkEmpty()};img.src=f.src;
+  const cap=document.createElement('figcaption');cap.textContent=f.texto;fig.append(img,cap);pw.append(fig)});
+function checkEmpty(){if(!pw.querySelector('.polaroid')&&!document.getElementById('pEmpty')){
+  pw.insertAdjacentHTML('afterend','<p class="photo-empty" id="pEmpty">Aquí van a aparecer nuestras fotos.</p>');pw.hidden=true;document.querySelector('.photo-nav').hidden=true}}
+function stepPhoto(dir){const items=[...pw.querySelectorAll('.polaroid:not([hidden])')];if(!items.length)return;
+  const c=pw.scrollLeft+pw.clientWidth/2;let i=items.findIndex(el=>el.offsetLeft+el.offsetWidth>c);if(i<0)i=items.length-1;
+  i=Math.max(0,Math.min(items.length-1,i+dir));items[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'})}
+document.getElementById('pNext').onclick=e=>{e.stopPropagation();stepPhoto(1)};
+document.getElementById('pPrev').onclick=e=>{e.stopPropagation();stepPhoto(-1)};
+pw.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();stepPhoto(1)}if(e.key==='ArrowLeft'){e.preventDefault();stepPhoto(-1)}});
+
+
+/* ---------- cartas ---------- */
+const letters=[
+ {k:"Estés cansada",d:"Para los días largos",t:"Para cuando estés cansada",b:["Hoy hiciste suficiente. De verdad. Sé que sientes que siempre falta algo más, pero ya diste mucho y está bien parar.","Cierra la laptop un ratito, ponte cómoda y acuérdate de que alguien muy cerquita está orgullosísimo de ti. Ese alguien soy yo."]},
+ {k:"Me extrañes",d:"Aunque sea poquito",t:"Para cuando me extrañes",b:["Yo también te extraño, probablemente justo ahorita.","Cierra los ojos e imagina que te estoy abrazando fuerte, de esos abrazos largos que no sueltan. Ya mero nos vemos, y cuando eso pase te voy a dar ese abrazo en persona."]},
+ {k:"Necesites reír",d:"Chistes malos incluidos",t:"Para cuando necesites reír",b:["¿Qué le dice un bit al otro? Nos vemos en el bus. 🚌","¿Por qué el libro de matemáticas estaba triste? Porque tenía demasiados problemas. (Tú no, tú tienes solo un examen y lo vas a resolver.)","¿Cómo se despiden los químicos? Ácido un placer.","Si no te reíste, por lo menos imagina mi cara contándotelos. Eso sí da risa."]},
+ {k:"Dudes de ti",d:"Lee despacio",t:"Para cuando dudes de ti",b:["Mírate: llegaste al final de la carrera, estás haciendo tu residencia y estás a nada de titularte. Nada de eso fue suerte.","Tu cabeza a veces te va a decir que no puedes. Yo te digo que sí puedes, y yo te conozco muy bien. Confía un poquito en mí si ahorita no confías en ti."]}
+];
+const envs=document.getElementById('envs'),letter=document.getElementById('letter');
+letters.forEach((L,i)=>{const b=document.createElement('button');b.className='env';b.setAttribute('aria-expanded','false');
+  b.innerHTML='<div class="seal">♥</div><b>'+L.k+'</b><span>'+L.d+'</span>';
+  b.onclick=e=>{e.stopPropagation();const open=b.getAttribute('aria-expanded')==='true';
+    envs.querySelectorAll('.env').forEach(x=>x.setAttribute('aria-expanded','false'));
+    if(open){letter.hidden=true;return}
+    b.setAttribute('aria-expanded','true');
+    letter.innerHTML='<h3>'+L.t+'</h3>'+L.b.map(p=>'<p>'+p+'</p>').join('')+'<div class="firma">Te amo, Moisés</div>';
+    letter.hidden=false;letter.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
+  envs.append(b)});
+
+/* ---------- razones ---------- */
+const reasons=[
+ "Por cómo te ríes de mis chistes aunque estén malísimos.",
+ "Porque eres increíblemente dedicada con todo lo que haces.",
+ "Por tu forma de cuidar a las personas que quieres.",
+ "Porque contigo puedo ser yo mismo sin miedo.",
+ "Por cómo me miras cuando crees que no me doy cuenta.",
+ "Porque eres valiente, aunque a veces no lo sientas.",
+ "Por todas las veces que me has hecho sentir en casa.",
+ "Porque cada plática contigo se me hace corta.",
+ "Por tu paciencia conmigo.",
+ "Porque haces que el futuro se vea bonito.",
+ "Porque eres tú. Y con eso basta."
+];
+let ri=0;const rNum=document.getElementById('rNum'),rText=document.getElementById('rText');
+function showR(){rNum.textContent='#'+(ri+1);rText.textContent=reasons[ri]}
+document.getElementById('rNext').onclick=e=>{e.stopPropagation();ri=(ri+1)%reasons.length;showR()};
+document.getElementById('rPrev').onclick=e=>{e.stopPropagation();ri=(ri-1+reasons.length)%reasons.length;showR()};
+showR();
+
+/* ---------- corazones al tocar ---------- */
+if(!reduce)document.addEventListener('click',e=>{if(e.target.closest('button'))return;
+  for(let k=0;k<5;k++){const h=document.createElement('span');h.className='heart';h.textContent='♥';
+    h.style.left=(e.clientX-8)+'px';h.style.top=(e.clientY-10)+'px';h.style.setProperty('--dx',(Math.random()*80-40)+'px');
+    h.style.animationDelay=(k*60)+'ms';document.body.append(h);setTimeout(()=>h.remove(),1700)}});
+</script>
+</body>
+</html>
