@@ -142,9 +142,43 @@ const frasesPicantes=[
  "Un besito en el cuello y vemos qué pasa.",
  "Apaga el celular, que lo que sigue no se manda por chat. 🔥",
  "Tengo las uñas guardadas, pero las ganas no.",
- "Cuando termines de estudiar, el siguiente examen es conmigo. Y te voy a evaluar a besos. 😏"
+ "Cuando termines de estudiar, el siguiente examen es conmigo. Y te voy a evaluar a besos. 😏",
+ "No sé qué traes hoy, pero no puedo dejar de pensar en quitártelo… el estrés, digo. 😏",
+ "Tengo un lugar favorito en el mundo y está entre tus brazos.",
+ "Si vienes a la casa, trae ganas. Lo demás lo pongo yo.",
+ "Me debes muchos besos. Y yo cobro con intereses.",
+ "Hoy me portaré bien… hasta que tú me digas lo contrario.",
+ "Tu voz en la mañana debería ser ilegal.",
+ "Te ves tan bien que me dan ganas de despeinarte.",
+ "Mándame una foto… de tu sonrisa. Por ahora. 😏",
+ "Contigo hasta la cobija sobra.",
+ "No me mires los labios si no piensas hacer nada al respecto.",
+ "Estoy a un mensaje tuyo de ir a buscarte.",
+ "Tengo una lista de cosas que hacerte. La número uno es abrazarte. Las demás te las cuento en persona.",
+ "Esta noche quiero que me ronronees al oído.",
+ "Tú dices cuándo. Yo ya estoy listo.",
+ "Me encanta cómo me miras cuando sabes lo que estoy pensando.",
+ "Mi plan para el fin de semana: tú, yo y cero ropa de calle.",
+ "Cuidado conmigo, que ando muy cariñoso y con las manos inquietas.",
+ "Te quiero cerquita. Más. Un poquito más. Ahí.",
+ "Hay besos que se dan y besos que se sienten hasta los pies. Te debo de los segundos.",
+ "Ponte lo que quieras el 27. Igual no te va a durar mucho puesto. 😏",
+ "El michi tiene sed… de ti.",
+ "Si me buscas, me encuentras. Si me provocas, también.",
+ "Cuando te muerdes el labio pierdo toda la concentración.",
+ "No soy de chocolate, pero contigo me derrito.",
+ "Hoy tengo antojo. Y adivina de qué. Exacto: de ti.",
+ "Ven a mi cama… digo, a mi casa. Bueno, las dos.",
+ "Tengo las manos frías y el corazón calientito. Tú decides cuál quieres primero.",
+ "Te voy a dar tantos besos que vas a perder la cuenta.",
+ "Si te portas bien te doy un premio. Si te portas mal, te doy dos. 😏",
+ "Me gusta todo de ti. Y lo que no he visto también, seguro.",
+ "Que no se te olvide: soy tuyo y ando con ganas.",
+ "Una película, una cobija y tú encima. Digo, a un lado. 😏",
+ "Contigo el término 'subir la temperatura' cobra sentido.",
+ "Esta noche no quiero dormir temprano. Ni solo."
 ];
-const textitosPicantes=["ven acá 😏","🔥🔥🔥","pórtate mal","¿a solas?","no me provoques","esta noche…","miau 😏","qué rica","ven por tu premio","sin ropa… digo, sin prisa"];
+const textitosPicantes=["ven acá 😏","🔥🔥🔥","pórtate mal","¿a solas?","no me provoques","esta noche…","miau 😏","qué rica","ven por tu premio","sin ropa… digo, sin prisa","¿vienes?","antojo de ti","muy cerquita","quiero besitos","sin prisa","ando cariñoso","¿y si mejor no salimos?","te espero 😏","modo gato en celo","qué calor"];
 /* ============================================================ */
 
 const pelos=[["#F4A259","#D9823B","naranja"],["#3B3B45","#24242C","negro"],["#F2E6D8","#C9B6A2","crema"],["#9A9AA8","#6F6F82","gris"],["#C98B5E","#9E6740","café"],["#FFFFFF","#D8D0DA","blanco"]];
@@ -219,7 +253,9 @@ function addSticker(){
   m.innerHTML=`<div class="sticker"><svg viewBox="0 0 240 240" role="img" aria-label="Sticker de gatito ${cara}">${drawCat(o)}</svg>
     <div class="cap"></div><time>${now()}</time></div>`;
   m.querySelector('.cap').textContent=picante?rnd(textitosPicantes):rnd(textitos[cara]);chat.append(m)}
-function addText(){const lista=picante?frasesPicantes:frases;let i;do{i=Math.floor(Math.random()*lista.length)}while(i===lastF&&lista.length>1);lastF=i;
+const mazos=new Map();
+function sacar(lista){let m=mazos.get(lista);if(!m||!m.length){m=lista.map((_,i)=>i);for(let k=m.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[m[k],m[j]]=[m[j],m[k]]}mazos.set(lista,m)}return m.pop()}
+function addText(){const lista=picante?frasesPicantes:frases;const i=sacar(lista);
   const m=document.createElement('div');m.className='msg';m.innerHTML=`<div class="text"><span></span><time>${now()}</time></div>`;
   m.querySelector('span').textContent=lista[i];chat.append(m)}
 function typing(ms){return new Promise(r=>{const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.append(t);scroll();
