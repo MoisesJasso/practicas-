@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gatitos Coquetos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@1,700&family=Outfit:wght@400;600;700;900&display=swap">
+<style>
+/* Layout: un chat a pantalla completa (encabezado, mensajes que llegan, barra con botones). Los gatitos llegan como stickers con borde blanco */
+:root{
+  --velvet:#2A0B1F; --velvet-2:#3A1029; --neon:#FF5FA2; --cream:#FFF0F4; --gold:#FFC857; --ink:#2A0B1F; --muted:#E9B9CC;
+  --bubble:#4A1638; --mine:#FF5FA2;
+  --f-display:"Lobster Two", "Brush Script MT", cursive;
+  --f-body:"Outfit", system-ui, -apple-system, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow-x:clip}
+body{background:var(--velvet);color:var(--cream);font-family:var(--f-body);line-height:1.45;display:flex;flex-direction:column;
+  background-image:radial-gradient(rgba(255,95,162,.07) 2px,transparent 2px);background-size:26px 26px}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+
+header{position:sticky;top:0;z-index:5;background:var(--velvet-2);border-bottom:1px solid rgba(255,95,162,.25);padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--neon);flex:none;display:grid;place-items:center;overflow:hidden}
+.avatar svg{width:54px;margin-top:10px}
+.who b{display:block;font-size:1.05rem}
+.who span{font-size:.8rem;color:var(--muted)}
+.who span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CE38B;margin-right:6px}
+
+main{flex:1;overflow-y:auto}
+#chat{display:flex;flex-direction:column;gap:6px;padding-block:18px 24px}
+.day{align-self:center;background:rgba(255,255,255,.08);color:var(--muted);font-size:.75rem;padding:4px 12px;border-radius:999px;margin-bottom:8px}
+.msg{max-width:82%;display:flex;flex-direction:column;align-self:flex-start;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:translateY(14px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.text{background:var(--bubble);padding:10px 14px 6px;border-radius:4px 18px 18px 18px;font-size:1.05rem}
+.text time,.sticker time{display:block;text-align:right;font-size:.7rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.sticker{position:relative;width:min(210px,56vw);padding:4px 0}
+.sticker svg{width:100%;height:auto;display:block;
+  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-weight:900;font-size:1.35rem;line-height:1.05;color:#fff;
+  -webkit-text-stroke:6px var(--ink);paint-order:stroke fill;transform:rotate(-4deg);text-transform:lowercase;padding:0 6px}
+.typing{align-self:flex-start;background:var(--bubble);border-radius:4px 18px 18px 18px;padding:12px 16px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+
+footer{position:sticky;bottom:0;background:var(--velvet-2);border-top:1px solid rgba(255,95,162,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
+footer .wrap{display:flex;gap:10px;padding-block:12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;font-weight:700}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#send{flex:1 1 200px;background:var(--neon);color:var(--velvet);font-size:1.05rem;padding:.85em 1.2em;box-shadow:0 0 24px rgba(255,95,162,.4)}
+#send:disabled{opacity:.6;cursor:wait}
+#spicy{flex:0 1 auto;background:transparent;color:#FF8A5B;box-shadow:inset 0 0 0 2px #FF8A5B;padding:.8em 1.2em}
+#spicy[aria-pressed="true"]{background:#FF3B3B;color:#fff;box-shadow:0 0 22px rgba(255,59,59,.6)}
+body.hot{--velvet:#2B0606;--velvet-2:#450B0B;--bubble:#5A1414;--neon:#FF4D4D;background-image:radial-gradient(rgba(255,77,77,.09) 2px,transparent 2px)}
+body{transition:background-color .6s}
+#rain{flex:0 1 auto;background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--muted);padding:.8em 1.2em}
+
+.fall{position:fixed;top:-110px;width:84px;pointer-events:none;z-index:40;animation:fall linear forwards;
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
+@keyframes fall{to{transform:translateY(calc(100vh + 140px)) rotate(var(--r))}}
+@media (prefers-reduced-motion: reduce){.msg,.typing i{animation:none}.fall{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="avatar" id="avatar"></div>
+    <div class="who"><b>Tu michi Moisés 💌</b><span id="status">en línea · coqueteando</span></div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap" id="chat" aria-live="polite">
+    <span class="day">Hoy</span>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <button id="send">Pídeme un gatito 😼</button>
+    <button id="rain">Lluvia de michis</button>
+    <button id="spicy" aria-pressed="false">Modo picante 🔥</button>
+  </div>
+</footer>
+
+<script>
+/* ===== EDITA AQUÍ: frases largas y textitos de sticker ===== */
+const frases=[
+ "¿Eres un ovillo de lana? Porque no puedo dejar de pensar en jugar contigo.",
+ "Tengo siete vidas y quiero pasarlas todas contigo.",
+ "Eres miau-ravillosa y lo sabes.",
+ "No me hagas ojitos que me derrito como gato al sol.",
+ "Si me rascas detrás de la oreja, soy tuyo para siempre.",
+ "Tú, yo, una cobijita y una peli. Piénsalo.",
+ "Te vi y se me erizó todo el pelo.",
+ "En mi idioma 'miau' significa 'te quiero'. Miau, miau, miau.",
+ "Soy un gato callejero, pero contigo quiero casa.",
+ "¿Dormimos acurrucaditos? Prometo no tirar nada de la mesa.",
+ "Tengo hambre… pero de tus besos, no de croquetas.",
+ "Me tienes con las uñas guardadas y el corazón expuesto.",
+ "Ese examen no sabe con quién se metió, gatita.",
+ "Esta noche no ronroneo para cualquiera. Solo para ti.",
+ "Dicen que los gatos caemos de pie. Por ti caí de cara.",
+ "Te traje una rosa. La otra opción era un ratón, de nada.",
+ "No soy celoso, solo marco territorio. Y tú eres mi lugar favorito.",
+ "¿Me guardas un lugarcito en tus piernas?",
+ "El 27 te robo. Ya estás avisada. 😼",
+ "Me gustas más que una caja de cartón vacía. Y eso es mucho decir.",
+ "Ya deja de estudiar tantito y hazme caso. Miau.",
+ "Si fueras croqueta, serías mi favorita del plato.",
+ "No estoy durmiendo, estoy soñando contigo. Es diferente.",
+ "Te mando un beso. Sí, con bigotes incluidos."
+];
+const textitos={
+  coqueto:["hola guapa","¿y ese bombón?","holi 😏","qué ves, hermosa"],
+  guiño:["tú y yo 😉","ya sabes","guiño guiño","¿salimos?"],
+  beso:["muak","te mando un besito","besito de michi","ven acá"],
+  enamorado:["te amo","estoy enamorado","mi vida","solo tuyo"],
+  sonrojado:["ay no 🙈","me sonrojas","basta 🥺","jijiji"],
+  puchero:["hazme caso","te extraño","¿me quieres?","no me ignores"],
+  lentes:["aquí tu galán","demasiado guapo","soy un partidazo","el más facha"]
+};
+/* ----- modo picante 🔥 ----- */
+const frasesPicantes=[
+ "Hoy no quiero croquetas. Te quiero a ti, cerquita.",
+ "Ronroneo más fuerte cuando me acaricias. Tú sabes dónde.",
+ "Esa ropa te queda increíble… pero se vería mejor en el suelo. 😏",
+ "Tengo frío. Tú sabes perfectamente cómo arreglarlo.",
+ "No me provoques, que tengo siete vidas y energía para todas.",
+ "El 27 no hagas planes para después del cine. 😏",
+ "Si me miras así, no respondo de mis bigotes.",
+ "Ven acá, que te quiero comer a besos.",
+ "Hoy me siento muy gato… de esos que no te dejan dormir.",
+ "Tus labios más mis labios: el mejor plan de la noche.",
+ "Te tengo una sorpresa, pero tienes que venir a buscarla.",
+ "Estoy pensando en ti… y no precisamente en tus apuntes.",
+ "Ponte cómoda. Yo me encargo de lo demás.",
+ "Deja la puerta abierta, gatita.",
+ "Un besito en el cuello y vemos qué pasa.",
+ "Apaga el celular, que lo que sigue no se manda por chat. 🔥",
+ "Tengo las uñas guardadas, pero las ganas no.",
+ "Cuando termines de estudiar, el siguiente examen es conmigo. Y te voy a evaluar a besos. 😏"
+];
+const textitosPicantes=["ven acá 😏","🔥🔥🔥","pórtate mal","¿a solas?","no me provoques","esta noche…","miau 😏","qué rica","ven por tu premio","sin ropa… digo, sin prisa"];
+/* ============================================================ */
+
+const pelos=[["#F4A259","#D9823B","naranja"],["#3B3B45","#24242C","negro"],["#F2E6D8","#C9B6A2","crema"],["#9A9AA8","#6F6F82","gris"],["#C98B5E","#9E6740","café"],["#FFFFFF","#D8D0DA","blanco"]];
+const caras=Object.keys(textitos);
+const extras=["rosa","nada","corazones","moño","nada","rosa"];
+
+function heart(x,y,s,c){return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -4 c0 -8 12 -8 12 0 c0 -8 12 -8 12 0 c0 10 -12 16 -12 20 c0 -4 -12 -10 -12 -20z" fill="${c}"/>`}
+
+/* dibuja un gatito original; cara = coqueto | guiño | beso | enamorado | sonrojado | puchero | lentes */
+function drawCat(o){
+  const [fur,shade,tipo]=o.pelo, dark=tipo==="negro";
+  const line=dark?"#F5D0DE":"#3A1A2A", inner="#FF9EBB";
+  const lid=cx=>`<path d="M${cx-15} 110 q15 -10 30 0" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M${cx-15} 110 q15 9 30 0" fill="#7BC67E" stroke="${line}" stroke-width="2"/><ellipse cx="${cx}" cy="112" rx="3" ry="5" fill="#1B0B14"/>
+    <path d="M${cx+13} 106 l6 -5 M${cx+9} 103 l4 -6" stroke="${line}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const closed=cx=>`<path d="M${cx-14} 108 q14 10 28 0" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const happy=cx=>`<path d="M${cx-14} 114 q14 -14 28 0" stroke="${line}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  const big=cx=>`<circle cx="${cx}" cy="110" r="15" fill="#1B0B14"/><circle cx="${cx+5}" cy="104" r="5.5" fill="#fff"/><circle cx="${cx-5}" cy="115" r="2.5" fill="#fff"/>
+    <path d="M${cx-16} 96 q8 -6 18 -2" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round" transform="rotate(${cx<120?12:-12} ${cx} 100)"/>`;
+  let eyes,mouth=`<path d="M120 135 q-8 10 -16 4 M120 135 q8 10 16 4" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>`,blush=.7,extra="";
+  switch(o.cara){
+    case "guiño": eyes=lid(92)+closed(148); mouth=`<path d="M106 136 q14 14 28 0" stroke="${line}" stroke-width="3" fill="#E0245E" stroke-linecap="round"/>`; break;
+    case "beso": eyes=closed(92)+closed(148); mouth=`<ellipse cx="124" cy="141" rx="7" ry="6" fill="#E0245E" stroke="${line}" stroke-width="2.5"/>`+heart(150,150,1,"#FF5FA2")+heart(176,128,.7,"#FF5FA2"); break;
+    case "enamorado": eyes=heart(78,104,1.25,"#E0245E")+heart(134,104,1.25,"#E0245E"); mouth=`<path d="M106 136 q14 16 28 0z" fill="#E0245E" stroke="${line}" stroke-width="3" stroke-linejoin="round"/>`; break;
+    case "sonrojado": eyes=happy(92)+happy(148); blush=1; extra+=`<g stroke="#E0245E" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M68 128 l6 -6 M74 132 l6 -6 M160 128 l6 -6 M166 132 l6 -6"/></g>`; break;
+    case "puchero": eyes=big(92)+big(148); mouth=`<path d="M110 144 q10 -8 20 0" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>`; break;
+    case "lentes": eyes=`<rect x="70" y="96" width="44" height="26" rx="10" fill="#1B0B14"/><rect x="126" y="96" width="44" height="26" rx="10" fill="#1B0B14"/>
+      <path d="M114 106h12" stroke="#1B0B14" stroke-width="5"/><path d="M78 102h12 M134 102h12" stroke="#FF5FA2" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+      mouth=`<path d="M108 136 q12 8 26 -4" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>`; break;
+    case "pícaro": eyes=lid(92)+`<path d="M134 112 q14 -6 28 0" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M132 92 q16 -14 32 -4" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      mouth=`<path d="M108 136 q12 10 24 -2" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 140 q4 9 10 2" fill="#FF7A9C" stroke="${line}" stroke-width="2"/>`;
+      extra+=heart(186,54,.8,"#FF3B3B"); break;
+    default: eyes=lid(92)+lid(148);
+  }
+  if(o.extra==="rosa"&&o.cara!=="beso"&&o.cara!=="enamorado") extra+=`<g transform="translate(118 146) rotate(-25)"><path d="M0 0 L46 0" stroke="#3E8E41" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 0 q6 -10 14 -6 q-6 2 -14 6" fill="#4CAF50"/><circle cx="54" cy="0" r="11" fill="#E0245E"/><path d="M48 -4 q6 -8 12 0 q-6 6 -12 0" fill="#B5163F"/></g>`;
+  if(o.extra==="moño") extra+=`<g transform="translate(120 162)"><path d="M0 0 L-22 -12 L-22 12 Z M0 0 L22 -12 L22 12 Z" fill="#E0245E"/><circle r="6" fill="#B5163F"/></g>`;
+  if(o.extra==="corazones") extra+=heart(26,50,1,"#FF5FA2")+heart(196,40,.8,"#FF5FA2")+heart(204,96,.6,"#FFC857");
+  const paws=o.cara==="enamorado"||o.cara==="puchero"
+    ? `<ellipse cx="98" cy="170" rx="15" ry="11" fill="${fur}" stroke="${shade}" stroke-width="2.5"/><ellipse cx="142" cy="170" rx="15" ry="11" fill="${fur}" stroke="${shade}" stroke-width="2.5"/>`
+    : `<ellipse cx="96" cy="222" rx="16" ry="9" fill="${fur}" stroke="${shade}" stroke-width="2.5"/><ellipse cx="144" cy="222" rx="16" ry="9" fill="${fur}" stroke="${shade}" stroke-width="2.5"/>`;
+  const stripes=tipo==="naranja"||tipo==="café"?`<g stroke="${shade}" stroke-width="5" stroke-linecap="round"><path d="M110 58 l2 14 M120 56 v16 M130 58 l-2 14"/></g>`:"";
+  return `
+  <path d="M178 204 q48 -8 36 -62 q-4 -14 -14 -8 q10 32 -24 50z" fill="${shade}"/>
+  <ellipse cx="120" cy="192" rx="62" ry="40" fill="${fur}" stroke="${shade}" stroke-width="2.5"/>
+  <path d="M56 72 L62 22 L100 56 Z" fill="${fur}" stroke="${shade}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M184 72 L178 22 L140 56 Z" fill="${fur}" stroke="${shade}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M66 62 L69 36 L90 56 Z" fill="${inner}"/><path d="M174 62 L171 36 L150 56 Z" fill="${inner}"/>
+  <ellipse cx="120" cy="112" rx="72" ry="60" fill="${fur}" stroke="${shade}" stroke-width="2.5"/>
+  ${stripes}
+  <ellipse cx="76" cy="132" rx="13" ry="8" fill="${inner}" opacity="${blush}"/><ellipse cx="164" cy="132" rx="13" ry="8" fill="${inner}" opacity="${blush}"/>
+  ${eyes}
+  <path d="M114 127 l12 0 l-6 7z" fill="${inner}"/>
+  ${mouth}
+  <g stroke="${line}" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M58 126 L26 120 M58 134 L28 140 M182 126 L214 120 M182 134 L212 140"/></g>
+  ${paws}
+  ${extra}`;
+}
+
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let lastF=-1;
+const chat=document.getElementById('chat'),main=document.getElementById('main'),send=document.getElementById('send');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('avatar').innerHTML=`<svg viewBox="0 0 240 240">${drawCat({pelo:pelos[1],cara:"lentes",extra:"nada"})}</svg>`;
+
+function now(){const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return (h%12||12)+":"+m+(h<12?" a. m.":" p. m.")}
+function scroll(){main.scrollTo({top:main.scrollHeight,behavior:reduce?'auto':'smooth'})}
+let picante=false;
+function addSticker(){
+  const cara=picante?rnd(["pícaro","pícaro","guiño","beso","lentes"]):rnd(caras),o={pelo:rnd(pelos),cara,extra:rnd(extras)};
+  const m=document.createElement('div');m.className='msg';
+  m.innerHTML=`<div class="sticker"><svg viewBox="0 0 240 240" role="img" aria-label="Sticker de gatito ${cara}">${drawCat(o)}</svg>
+    <div class="cap"></div><time>${now()}</time></div>`;
+  m.querySelector('.cap').textContent=picante?rnd(textitosPicantes):rnd(textitos[cara]);chat.append(m)}
+function addText(){const lista=picante?frasesPicantes:frases;let i;do{i=Math.floor(Math.random()*lista.length)}while(i===lastF&&lista.length>1);lastF=i;
+  const m=document.createElement('div');m.className='msg';m.innerHTML=`<div class="text"><span></span><time>${now()}</time></div>`;
+  m.querySelector('span').textContent=lista[i];chat.append(m)}
+function typing(ms){return new Promise(r=>{const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.append(t);scroll();
+  setTimeout(()=>{t.remove();r()},reduce?0:ms)})}
+async function nuevo(){send.disabled=true;await typing(900);addSticker();scroll();await typing(1100);addText();scroll();send.disabled=false}
+send.onclick=nuevo;
+
+/* mensajes de bienvenida */
+(async()=>{const m=document.createElement('div');m.className='msg';m.innerHTML=`<div class="text">Hola, preciosa. Te mandé unos michis para que te coqueteen por mí 😼<time>${now()}</time></div>`;
+  chat.append(m);await nuevo()})();
+
+const spicy=document.getElementById('spicy'),status=document.getElementById('status');
+spicy.onclick=async()=>{picante=!picante;spicy.setAttribute('aria-pressed',picante);document.body.classList.toggle('hot',picante);
+  spicy.textContent=picante?"Modo tierno 🥰":"Modo picante 🔥";status.textContent=picante?"en línea · con ganas de verte 🔥":"en línea · coqueteando";
+  const m=document.createElement('div');m.className='msg';m.innerHTML=`<div class="text"><span></span><time>${now()}</time></div>`;
+  m.querySelector('span').textContent=picante?"Uy… ¿así que quieres el modo picante? Ahí te van 😏🔥":"Ok, ok, vuelvo a ser tu michi tierno 🥰";
+  chat.append(m);scroll();if(picante&&!send.disabled)await nuevo()};
+document.getElementById('rain').onclick=()=>{if(reduce)return;
+  for(let i=0;i<20;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 240 240');s.setAttribute('class','fall');
+    s.innerHTML=drawCat({pelo:pelos[i%pelos.length],cara:caras[i%caras.length],extra:extras[i%extras.length]});
+    s.style.left=(Math.random()*88)+'vw';s.style.animationDuration=(3+Math.random()*2.5)+'s';s.style.animationDelay=(Math.random()*1.5)+'s';
+    s.style.setProperty('--r',(Math.random()*120-60)+'deg');document.body.append(s);setTimeout(()=>s.remove(),7500)}};
+</script>
+</body>
+</html>
